@@ -26,7 +26,7 @@
     <div class="controls">
         <div class="field-group">
             <label>Weekly Lease Price</label>
-            <input type="text" id="priceInput" value="129" maxlength="4">
+            <input type="text" id="priceInput" value="" placeholder="---" maxlength="4">
         </div>
         <button id="downloadBtn">Download Final PNG</button>
     </div>
@@ -45,8 +45,6 @@
     const FONT_SIZE = 130; 
 
     let templateImg = new Image();
-    
-    // On GitHub, this will now work perfectly
     templateImg.src = "template.png";
 
     templateImg.onload = () => draw();
@@ -54,16 +52,26 @@
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(templateImg, 0, 0, 1280, 960);
-        ctx.fillStyle = "white";
-        ctx.font = `800 ${FONT_SIZE}px 'Poppins'`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle"; 
-        ctx.fillText(priceInput.value, X_POS, Y_POS);
+        
+        // Only draw text if the input is NOT empty
+        if (priceInput.value.trim() !== "") {
+            ctx.fillStyle = "white";
+            ctx.font = `800 ${FONT_SIZE}px 'Poppins'`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle"; 
+            ctx.fillText(priceInput.value, X_POS, Y_POS);
+        }
     }
 
     priceInput.addEventListener('input', draw);
 
     downloadBtn.addEventListener('click', () => {
+        // Validation: Don't allow download if blank
+        if (priceInput.value.trim() === "") {
+            alert("Please enter a price before downloading.");
+            return;
+        }
+
         const link = document.createElement('a');
         link.download = `Ford_Deal_${priceInput.value}.png`;
         link.href = canvas.toDataURL("image/png");
